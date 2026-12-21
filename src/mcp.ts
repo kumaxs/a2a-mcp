@@ -5,7 +5,7 @@ import { EventManager, A2A_MESSAGE_EVENT } from "./events.js";
 import { InboundTaskStore, toA2ATask } from "./inbound-tasks.js";
 import { isObject } from "./utils.js";
 
-const SERVER_INFO = { name: "@kumaxs/a2a-mcp", version: "0.1.0" };
+const SERVER_INFO = { name: "@kumaxs/a2a-mcp", version: "0.2.0" };
 
 export function createBridgeMcpHandler(input: {
   a2a: A2AClient;
@@ -73,11 +73,13 @@ function registerTools(
         context_id: z.string().optional(),
         task_id: z.string().optional(),
         return_immediately: z.boolean().optional(),
+        message_id: z.string().min(1).max(256).optional().describe("Reuse this ID only for an identical retry. Local Hermes deduplicates async sends."),
       }),
     },
-    async ({ agent, message, context_id, task_id, return_immediately }) =>
+    async ({ agent, message, context_id, task_id, return_immediately, message_id }) =>
       toolResult(
         await input.a2a.sendMessage(resolveAlias(input.a2a, agent), message, {
+          ...(message_id ? { messageId: message_id } : {}),
           ...(context_id ? { contextId: context_id } : {}),
           ...(task_id ? { taskId: task_id } : {}),
           ...(return_immediately !== undefined ? { returnImmediately: return_immediately } : {}),

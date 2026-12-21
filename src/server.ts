@@ -17,10 +17,10 @@ export interface RunningBridge {
 }
 
 export async function startBridge(config: BridgeConfig): Promise<RunningBridge> {
-  const a2a = new A2AClient(config.agents);
   const principal = config.mcpBearerToken
     ? sha256Id("principal", config.mcpBearerToken)
     : "anonymous";
+  const a2a = new A2AClient(config.agents, undefined, undefined, { dir: config.dataDir, principal });
   const events = new EventManager(config.dataDir, config.subscriptionTtlMs, undefined, principal);
   const inboundTasks = new InboundTaskStore(config.dataDir);
   const inboundA2A = new InboundA2AServer(config, inboundTasks, events);

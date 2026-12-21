@@ -43,7 +43,14 @@ function parseAgents(raw: string | undefined): Record<string, AgentConfig> {
         headers[key] = headerValue;
       }
     }
+    if (value.hermesProfile !== undefined) {
+      if (typeof value.hermesProfile !== "string" || !/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/.test(value.hermesProfile) ||
+          !["127.0.0.1", "[::1]"].includes(new URL(value.cardUrl).hostname) || !headers.Authorization) {
+        throw new Error("Hermes mode requires a local authenticated card and a valid profile");
+      }
+    }
     result[alias] = {
+      ...(value.hermesProfile ? { hermesProfile: value.hermesProfile } : {}),
       cardUrl: requireHttpUrl(value.cardUrl, `A2A_MCP_AGENTS.${alias}.cardUrl`),
       headers,
     };

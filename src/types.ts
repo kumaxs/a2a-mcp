@@ -2,6 +2,7 @@ export type JsonObject = Record<string, unknown>;
 
 export interface AgentConfig {
   cardUrl: string;
+  hermesProfile?: string;
   headers: Record<string, string>;
 }
 
