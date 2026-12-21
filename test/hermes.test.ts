@@ -101,6 +101,12 @@ it("rejects wrong receipts and does not report a naturally finished task as inte
   await expect(checkStop(async () => ({ admission_id: "other" }), claim, true)).rejects.toThrow("Mismatched");
 });
 
+it("checks a previously persisted admission before any new stop request", async () => {
+  const rpc = rpcFixture("completed");
+  expect(await checkStop(rpc, claim, true, true)).toBe(false);
+  expect(rpc.mock.calls.map(c => c[0])).toEqual(["prompt.receipt"]);
+});
+
 it("does not replay a send after ambiguous transport failure", async () => {
   const open = vi.fn(async () => { throw new Error("dropped"); });
   vi.spyOn(console, "warn").mockImplementation(() => {});

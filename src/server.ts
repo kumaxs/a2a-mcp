@@ -7,7 +7,7 @@ import type { BridgeConfig } from "./types.js";
 import { EventManager } from "./events.js";
 import { InboundTaskStore } from "./inbound-tasks.js";
 import { createBridgeMcpHandler } from "./mcp.js";
-import { constantTimeEqual, isObject, sha256Id } from "./utils.js";
+import { SERVER_INFO, constantTimeEqual, isObject, sha256Id } from "./utils.js";
 
 const MAX_BODY_BYTES = 8 * 1024 * 1024;
 
@@ -66,7 +66,7 @@ async function route(
   const url = new URL(req.url ?? "/", origin);
 
   if (req.method === "GET" && url.pathname === "/health") {
-    return json(res, 200, { status: "ok", service: "@kumaxs/a2a-mcp", version: "0.1.0" });
+    return json(res, 200, { status: "ok", service: SERVER_INFO.name, version: SERVER_INFO.version });
   }
 
   if (req.method === "GET" && (url.pathname === "/.well-known/agent-card.json" || url.pathname === "/.well-known/agent.json")) {

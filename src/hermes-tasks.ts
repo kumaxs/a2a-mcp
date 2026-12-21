@@ -33,7 +33,8 @@ async function* events(response: Response, id: string) {
     if (buf.length > 8 * 1024 * 1024) throw new Error("Oversize A2A stream frame");
     for (const line of lines) {
       if (!line.startsWith("data:")) continue;
-      const frame = JSON.parse(line.slice(5));
+      let frame;
+      try { frame = JSON.parse(line.slice(5)); } catch { throw new Error("Malformed A2A frame"); }
       if (frame.id !== id || !isObject(frame.result)) throw new Error("Invalid Hermes stream response");
       yield frame.result;
     }
@@ -179,7 +180,7 @@ export class HermesTasks {
         entry.claim = claim;
         return [rows, undefined];
       });
-      return checkStop(rpc, claim, issue);
+      return checkStop(rpc, claim, issue, !!row.claim);
     });
     const task = await this.store.update(rows => {
       const entry = rows.find(r => r.key === row.key)!;

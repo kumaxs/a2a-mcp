@@ -118,6 +118,7 @@ Configuration is intentionally environment-variable based.
 | `A2A_MCP_PUBLIC_BASE_URL` | Public/routable base URL advertised in the Agent Card | unset |
 | `A2A_MCP_DATA_DIR` | Persistent task/subscription data | `~/.a2a-mcp` |
 | `A2A_MCP_AGENTS` | JSON map of outbound A2A agents | `{}` |
+| `A2A_MCP_HERMES_BIN` | Local CLI used for verified cancellation with `hermesProfile` | `hermes` |
 | `A2A_MCP_BEARER_TOKEN` | Optional MCP bearer token | unset |
 | `A2A_MCP_INBOUND_PEER_TOKENS` | JSON map of A2A peer name → bearer token | `{}` |
 | `A2A_MCP_SUBSCRIPTION_TTL_MS` | Maximum event subscription lifetime | 7 days |
@@ -214,18 +215,19 @@ For private ChatGPT connectivity, an OpenAI Secure MCP Tunnel can expose only th
 
 ## Current scope
 
-Implemented in v0.1:
+Implemented in v0.2
 
 - outbound A2A discovery/message/task/cancel
 - inbound A2A `SendMessage`, `GetTask`, `CancelTask`, `ListTasks`
 - persistent inbound task/reply correlation
+- opt-in [Hermes 1 async tasks and verified interruption](docs/hermes.md#hermes-1-local-profile) through the existing bridge
 - MCP Events subscription + verified webhook delivery
 - ChatGPT reply tool for inbound A2A tasks
 - bearer authentication on both MCP and inbound A2A surfaces
 
 Not yet implemented:
 
-- A2A streaming
+- inbound A2A streaming
 - A2A push-notification configuration
 - file/data A2A parts on outbound messages
 - OAuth authorization server for MCP

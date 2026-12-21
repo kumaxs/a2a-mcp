@@ -3,9 +3,7 @@ import { z } from "zod";
 import { A2AClient } from "./a2a-client.js";
 import { EventManager, A2A_MESSAGE_EVENT } from "./events.js";
 import { InboundTaskStore, toA2ATask } from "./inbound-tasks.js";
-import { isObject } from "./utils.js";
-
-const SERVER_INFO = { name: "@kumaxs/a2a-mcp", version: "0.2.0" };
+import { SERVER_INFO, isObject } from "./utils.js";
 
 export function createBridgeMcpHandler(input: {
   a2a: A2AClient;

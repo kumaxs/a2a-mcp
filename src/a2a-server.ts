@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { BridgeConfig } from "./types.js";
 import { EventManager } from "./events.js";
 import { InboundTaskStore, toA2ATask } from "./inbound-tasks.js";
-import { constantTimeEqual, isObject, textFromA2AMessage } from "./utils.js";
+import { SERVER_INFO, constantTimeEqual, isObject, textFromA2AMessage } from "./utils.js";
 
 export class InboundA2AServer {
   constructor(
@@ -18,7 +18,7 @@ export class InboundA2AServer {
       name: "A2A MCP ChatGPT Bridge",
       description:
         "Routes A2A messages into ChatGPT via MCP Events. Replies are written back to the A2A task and can be read with GetTask.",
-      version: "0.1.0",
+      version: SERVER_INFO.version,
       supportedInterfaces: [
         { protocolBinding: "JSONRPC", protocolVersion: "1.0", url: `${base}/a2a` },
       ],

@@ -13,7 +13,8 @@ async function connect(profile: string): Promise<WebSocket> {
   const { stdout } = await promisify(execFile)(bin, ["-p", profile, "gateway", "attach", "--json"], {
     timeout: 10000, env: { HOME, PATH, USER, TMPDIR, LANG },
   }).catch(() => { throw new Error("Unable to attach to the configured Hermes profile"); });
-  const dial = JSON.parse(stdout);
+  let dial;
+  try { dial = JSON.parse(stdout); } catch { throw new Error("Invalid Hermes attach response"); }
   const url = new URL(dial.url);
   if (url.protocol !== "ws:" || !["127.0.0.1", "[::1]"].includes(url.hostname) ||
       url.pathname !== "/api/ws" || url.search || url.username || url.password ||
@@ -73,12 +74,15 @@ export async function findClaim(rpc: Rpc, taskId: string): Promise<Claim> {
   throw new Error("No matching active Hermes admission. No stop was sent.");
 }
 
-export async function checkStop(rpc: Rpc, claim: Claim, issue: boolean): Promise<boolean> {
+export async function checkStop(rpc: Rpc, claim: Claim, issue: boolean, recovering = false): Promise<boolean> {
   // prompt.cancel targets this admission (including the queued -> running race).
   // Never issue a session-wide stop, and never infer success from the A2A status.
+  // A previous attempt may have disconnected after recording the claim. Consult
+  // the exact receipt first. Only an explicit new cancel can reissue a stop.
+  const sendAt = recovering ? 1 : 0;
   for (let i = 0; i < 21; i++) {
     if (i) await wait(500);
-    const receipt = await rpc(issue && i === 0 ? "prompt.cancel" : "prompt.receipt", claim);
+    const receipt = await rpc(issue && i === sendAt ? "prompt.cancel" : "prompt.receipt", claim);
     if (receipt.admission_id !== claim.admission_id || receipt.ref?.session_id !== claim.session_id)
       throw new Error("Mismatched Hermes receipt");
     if (receipt.status === "terminal") {

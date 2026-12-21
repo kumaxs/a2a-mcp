@@ -1,4 +1,4 @@
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -11,6 +11,16 @@ afterEach(async () => {
 });
 
 describe("bidirectional bridge", () => {
+  it("publishes the installed version consistently", async () => {
+    const dir = await mkdtemp(path.join(os.tmpdir(), "bridge-meta-"));
+    cleanups.push(() => rm(dir, { recursive: true, force: true }));
+    const bridge = await startBridge({ host: "127.0.0.1", port: 0, dataDir: dir, agents: {}, inboundPeerTokens: {}, subscriptionTtlMs: 60000 });
+    cleanups.push(() => bridge.close());
+    const { version } = JSON.parse(await readFile("package.json", "utf8"));
+    for (const endpoint of ["/health", "/.well-known/agent-card.json"])
+      expect(await (await fetch(bridge.url + endpoint)).json()).toMatchObject({ version });
+  });
+
   it("logs only allowlisted tool identity and outcomes, not message data", async () => {
     const logs = vi.spyOn(console, "info").mockImplementation(() => {});
     const dataDir = await mkdtemp(path.join(os.tmpdir(), "a2a-safe-trace-"));

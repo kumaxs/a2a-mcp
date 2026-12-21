@@ -1,4 +1,8 @@
 import { createHash, timingSafeEqual } from "node:crypto";
+import { createRequire } from "node:module";
+
+const { name, version } = createRequire(import.meta.url)("../package.json");
+export const SERVER_INFO = { name: String(name), version: String(version) };
 
 export function canonicalJson(value: unknown): string {
   if (value === null || typeof value !== "object") return JSON.stringify(value);

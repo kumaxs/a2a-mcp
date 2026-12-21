@@ -92,6 +92,26 @@ A2A_MCP_INBOUND_PEER_TOKENS={"hermes-dev":"<hermes-to-bridge-token>"}
 
 The runtime environment file should be mode `0600`.
 
+### Hermes 1 local profile
+
+For a local Hermes 1.0.8 gateway, set `hermesProfile` on the authenticated loopback entry in `A2A_MCP_AGENTS`. Set `A2A_MCP_HERMES_BIN` to the absolute path of the installed Hermes CLI if it is outside the service PATH. The CLI and the bridge run as the same local user. No modifications to the Hermes source tree are required.
+
+```json
+{
+  "A2Agent": {
+    "cardUrl": "http://127.0.0.1:9901/.well-known/agent-card.json",
+    "headers": { "Authorization": "Bearer <bridge-to-hermes-token>" },
+    "hermesProfile": "a2agent"
+  }
+}
+```
+
+- Use `return_immediately=true` for long tasks. The bridge returns the task ID from the first Hermes `SendStreamingMessage` event and consumes the stream. The profile setting `A2A_REPLY_TIMEOUT` controls the reply window in seconds. The stock default is 300. Restart the profile after changing its environment. Synchronous calls still use `SendMessage`.
+- Set a fresh `message_id` per logical async submission and reuse it on an identical retry. A changed body is rejected. Without this field the client generates a new ID on each call. A request with uncertain delivery is never resent automatically. Use `a2a_get_task` to refresh an accepted task.
+- The single bridge writer retains 500 finished outbound tasks plus unsettled entries per alias, configuration and MCP principal in its private data directory. Changing the credentials changes the journal scope. A bridge restart preserves recorded outcomes. If the gateway loses an active task, verify external effects before submitting again.
+- Cancellation looks up an owned task, attaches locally with `hermes gateway attach --json`, matches the pending A2A input ID, and calls `prompt.cancel` on that admission only. Only a matching terminal interruption receipt confirms cancellation. A delayed completion event cannot overwrite that result. Check the bridge for the authoritative cancellation result. Hermes HTTP alone can report completion for a stopped turn. Already committed side effects and separately dispatched jobs are outside this cancellation.
+- Leave `hermesProfile` unset for ordinary A2A peers. No local control socket is used for those peers.
+
 ## 5. macOS launchd
 
 Build first:
@@ -124,7 +144,7 @@ curl -fsS http://127.0.0.1:8931/health
 Expected:
 
 ```json
-{"status":"ok","service":"@kumaxs/a2a-mcp","version":"0.1.0"}
+{"status":"ok","service":"@kumaxs/a2a-mcp","version":"0.2.0"}
 ```
 
 ## 6. Bidirectional acceptance test
